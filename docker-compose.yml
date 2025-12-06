@@ -1,0 +1,35 @@
+services:
+  ganache:
+    image: trufflesuite/ganache:latest
+    command: ["--host","0.0.0.0","--chain.chainId","1337","--wallet.totalAccounts","10","--miner.blockTime","1"]
+    ports:
+      - "8545:8545"
+    networks:
+      - certnet
+
+  hardhat:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./hardhat:/app
+    command: ["sleep", "infinity"]
+    depends_on:
+      - ganache
+    networks:
+      - certnet
+
+  client:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./client:/app
+      - ./hardhat/artifacts:/artifacts:ro
+    command: ["sleep", "infinity"]
+    depends_on:
+      - ganache
+    networks:
+      - certnet
+
+networks:
+  certnet:
+    driver: bridge
